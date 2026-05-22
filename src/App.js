@@ -1,24 +1,57 @@
-import logo from './logo.svg';
+
 import './App.css';
+import {useState, useEffect} from 'react';
+import httpClient from './axios';
+import Event from './Event';
+import SelectCategory from './SelectCategory';
 
 function App() {
-  return (
+  const [events, setEvents] = useState([]);
+const [loading, setLoading] = useState(false);
+const [categories, setCategories] = useState([]);
+
+const ujraToltes =async ()=>{
+try {
+    const {data} = await httpClient.get('/events');
+    console.log(events);
+    setEvents(data);
+  } catch (error) {
+  }
+}
+useEffect(()=>{
+const fetchData = async()=>{
+  setLoading(true);
+  try {
+    const {data} = await httpClient.get('/events');
+    console.log(events);
+    setEvents(data);
+  } catch (error) {
+  }
+  try {
+    const {data} = await httpClient.get('/categories');
+    setCategories(data);
+  } catch (error) {
+    
+  }finally{
+    setLoading(false);
+  }
+}
+fetchData();
+}, []);
+if(loading){
+  return(
+    <h1>Loading ...</h1>
+  )
+}
+  return (<>
+   <h2>Események neked</h2>
+    <h3>Válassz típust!</h3>
+    <SelectCategory categories={categories} setEvents={setEvents} ujraToltes={ujraToltes}/>
     <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
+      <Event events={events} ujraToltes={ujraToltes}/>
+      
     </div>
+    </>
   );
 }
 
